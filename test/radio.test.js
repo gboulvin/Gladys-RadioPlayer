@@ -391,3 +391,18 @@ test('a Sonos typed by its bare IP is found as a Sonos, a Cast IP stays Google C
   assert.equal(players[0].description.sonos, true);
   registry.closeAll();
 });
+
+test('a failing status re-read after a play does not escape its timer', async (t) => {
+  const ctx = await setup();
+  try {
+    await ctx.radio.playQuery(ctx.sonos.external_id, 'radio test');
+    t.mock.method(ctx.radio, 'refresh', async () => {
+      throw new Error('Unknown player');
+    });
+    // Nobody awaits a timer callback: it must settle without rejecting.
+    await ctx.timers.shift()();
+    assert.equal(ctx.radio.refresh.mock.callCount(), 1);
+  } finally {
+    ctx.close();
+  }
+});

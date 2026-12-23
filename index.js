@@ -146,8 +146,11 @@ gladys.onDeviceDeleted(async (device) => {
 });
 
 // Cast devices push their changes over their open connection.
+// Nobody awaits this listener: an error escaping it would stop the container.
 registry.onStatusChanged((deviceExternalId) => {
-  radio.refresh(deviceExternalId);
+  radio
+    .refresh(deviceExternalId)
+    .catch((err) => logger.warn(`${deviceExternalId}: status read failed (${err.message})`));
 });
 radio.onChange(() => refreshPlayerWidgets(gladys));
 

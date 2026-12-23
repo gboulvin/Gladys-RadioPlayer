@@ -10,6 +10,10 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- A speaker removed or unreachable while its status is re-read after a play no longer stops the integration.
+
 ## [1.2.1] - 2026-11-05
 
 ### Fixed
