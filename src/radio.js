@@ -166,7 +166,14 @@ export class RadioService {
     await this.store.recordPlay(deviceExternalId, stream);
     this.catalog.countClick(stream.uuid);
     await this.publish(deviceExternalId, 'BUFFERING', { stationChanged: true });
-    this.schedule(() => this.refresh(deviceExternalId), SETTLE_DELAY_MS);
+    // Nobody awaits a timer: an error escaping the re-read would stop the container.
+    this.schedule(
+      () =>
+        this.refresh(deviceExternalId).catch((err) =>
+          logger.warn(`${deviceExternalId}: status re-read failed (${err.message})`),
+        ),
+      SETTLE_DELAY_MS,
+    );
     return stream;
   }
 
